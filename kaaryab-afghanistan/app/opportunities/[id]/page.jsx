@@ -1,110 +1,99 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { opportunities } from "@/data/opportunities";
+import { use } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Building2,
+  CalendarDays,
+  MapPin,
+  Briefcase,
+} from "lucide-react";
+
 import Container from "@/components/shared/Container";
-import SectionHeading from "@/components/shared/SectionHeading";
-import OpportunityCard from "@/components/opportunity/OpportunityCard";
+import { useOpportunities } from "@/context/OpportunityContext";
 
-export default function OpportunitiesPage() {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
-  const [location, setLocation] = useState("All");
+export default function OpportunityDetails({ params }) {
+  const { id } = use(params);
 
-  const categories = [
-    "All",
-    ...new Set(opportunities.map((item) => item.category)),
-  ];
+  const { getOpportunity } = useOpportunities();
 
-  const locations = [
-    "All",
-    ...new Set(opportunities.map((item) => item.location)),
-  ];
+  const opportunity = getOpportunity(id);
 
-  const filteredOpportunities = useMemo(() => {
-    return opportunities.filter((item) => {
-      const matchesSearch = item.title
-        .toLowerCase()
-        .includes(search.toLowerCase());
-
-      const matchesCategory =
-        category === "All" || item.category === category;
-
-      const matchesLocation =
-        location === "All" || item.location === location;
-
-      return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesLocation
-      );
-    });
-  }, [search, category, location]);
+  if (!opportunity) {
+    return (
+      <Container className="py-20">
+        <h1 className="text-3xl font-bold">
+          Opportunity not found
+        </h1>
+      </Container>
+    );
+  }
 
   return (
     <Container className="py-16">
+      <Link
+        href="/opportunities"
+        className="mb-8 inline-flex items-center gap-2 text-blue-600 hover:underline"
+      >
+        <ArrowLeft size={18} />
+        Back to Opportunities
+      </Link>
 
-      <SectionHeading
-        title="All Opportunities"
-        subtitle="Browse jobs, internships, scholarships, remote work and more."
-      />
+      <div className="rounded-2xl border bg-white p-8 shadow-lg dark:bg-slate-900">
+        <span className="rounded-full bg-blue-100 px-3 py-1 text-blue-700">
+          {opportunity.category}
+        </span>
 
-      {/* Search & Filters */}
-      <div className="mb-10 grid gap-4 md:grid-cols-3">
+        <h1 className="mt-5 text-4xl font-bold">{opportunity.title}</h1>
 
-        <input
-          type="text"
-          placeholder="Search by title..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="rounded-xl border p-3 dark:bg-slate-900"
-        />
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="flex items-center gap-2">
+            <Building2 size={18} />
+            {opportunity.organization}
+          </div>
 
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="rounded-xl border p-3 dark:bg-slate-900"
-        >
-          {categories.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
+          <div className="flex items-center gap-2">
+            <MapPin size={18} />
+            {opportunity.location}
+          </div>
 
-        <select
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          className="rounded-xl border p-3 dark:bg-slate-900"
-        >
-          {locations.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
+          <div className="flex items-center gap-2">
+            <Briefcase size={18} />
+            {opportunity.type}
+          </div>
 
+          <div className="flex items-center gap-2">
+            <CalendarDays size={18} />
+            {opportunity.deadline}
+          </div>
+        </div>
+
+        <div className="mt-10">
+          <h2 className="mb-3 text-2xl font-bold">Description</h2>
+          <p>{opportunity.description}</p>
+        </div>
+
+        <div className="mt-10">
+          <h2 className="mb-3 text-2xl font-bold">Requirements</h2>
+          <ul className="list-disc pl-6">
+            {opportunity.requirements.map((req, index) => (
+              <li key={index}>{req}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-10">
+          <a
+            href={opportunity.applyLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl bg-blue-600 px-6 py-3 text-white"
+          >
+            Apply Now
+          </a>
+        </div>
       </div>
-
-      {/* Cards */}
-
-      {filteredOpportunities.length === 0 ? (
-        <div className="rounded-xl border p-10 text-center">
-          <h3 className="text-xl font-semibold">
-            No opportunities found
-          </h3>
-
-          <p className="mt-2 text-slate-500">
-            Try changing your search or filters.
-          </p>
-        </div>
-      ) : (
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {filteredOpportunities.map((opportunity) => (
-            <OpportunityCard
-              key={opportunity.id}
-              opportunity={opportunity}
-            />
-          ))}
-        </div>
-      )}
-
     </Container>
   );
 }

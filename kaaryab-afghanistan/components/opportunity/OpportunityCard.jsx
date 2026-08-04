@@ -1,21 +1,42 @@
+"use client";
+
 import Link from "next/link";
-import { MapPin, CalendarDays, Building2 } from "lucide-react";
+import { MapPin, CalendarDays, Building2, Heart } from "lucide-react";
+import { useSaved } from "@/context/SavedContext";
+import CategoryBadge from "@/components/shared/CategoryBadge";
+import DeadlineBadge from "@/components/shared/DeadlineBadge";
+import NewBadge from "@/components/shared/NewBadge";
+import { motion } from "framer-motion";
 
 export default function OpportunityCard({ opportunity }) {
+  const { toggleSaved, isSaved } = useSaved();
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md transition duration-300 hover:-translate-y-2 hover:shadow-xl dark:border-slate-700 dark:bg-slate-900">
+    <motion.div
+  initial={{ opacity: 0, y: 30 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.4 }}
+  whileHover={{
+    scale: 1.02,
+    y: -6,
+  }}
+  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md dark:border-slate-700 dark:bg-slate-900"
+>
       
       {/* Category Badge */}
-      <div className="flex justify-between p-4">
-        <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-700 dark:bg-blue-900 dark:text-blue-200">
-          {opportunity.category}
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-2 p-4">
+      <div className="flex items-center gap-2 flex-wrap">
+  <CategoryBadge category={opportunity.category} />
 
-        {opportunity.featured && (
-          <span className="rounded-full bg-yellow-100 px-3 py-1 text-sm font-semibold text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200">
-            Featured
-          </span>
-        )}
+  {opportunity.featured && (
+    <span className="rounded-full bg-yellow-100 px-3 py-1 text-sm font-semibold text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300">
+      ⭐ Featured
+    </span>
+  )}
+
+  <NewBadge id={opportunity.id} />
+</div>
+
+<DeadlineBadge deadline={opportunity.deadline} />
       </div>
 
       {/* Card Content */}
@@ -57,14 +78,37 @@ export default function OpportunityCard({ opportunity }) {
         </div>
 
         {/* Button */}
-        <Link
-          href={`/opportunities/${opportunity.id}`}
-          className="inline-block rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
-        >
-          View Details
-        </Link>
+        <div className="flex items-center gap-3">
+
+  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+  <Link
+
+    href={`/opportunities/${opportunity.id}`}
+    className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+  >
+    View Details
+  </Link>
+</motion.div>
+
+
+ <button
+  onClick={() => toggleSaved(opportunity)}
+  title={isSaved(opportunity.id) ? "Remove from Saved" : "Save Opportunity"}
+  className="rounded-xl border p-3 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+>
+  <Heart
+    size={20}
+    className={`transition ${
+      isSaved(opportunity.id)
+        ? "fill-red-500 text-red-500"
+        : "text-slate-500 hover:text-red-500"
+    }`}
+  />
+</button>
+
+</div>
 
       </div>
-    </div>
+    </motion.div>
   );
 }

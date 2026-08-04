@@ -2,7 +2,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-
+import { SavedProvider } from "@/context/SavedContext";
+import { OpportunityProvider } from "@/context/OpportunityContext";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 
 const geistSans = Geist({
@@ -36,13 +37,17 @@ export default function RootLayout({ children }) {
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white transition-colors duration-300`}
       >
         <ThemeProvider>
-  <Navbar />
+  <OpportunityProvider>
+    <SavedProvider>
+      <Navbar />
 
-  <main className="min-h-screen">
-    {children}
-  </main>
+      <main className="min-h-screen">
+        {children}
+      </main>
 
-  <Footer />
+      <Footer />
+    </SavedProvider>
+  </OpportunityProvider>
 </ThemeProvider>
       </body>
     </html>

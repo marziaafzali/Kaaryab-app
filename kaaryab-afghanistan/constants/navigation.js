@@ -1,8 +1,30 @@
 export const navigation = [
-  { name: "Home", href: "/" },
-  { name: "Opportunities", href: "/opportunities" },
-  { name: "Dashboard", href: "/dashboard" },
-  { name: "Saved", href: "/saved" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
+  {
+    name: "Home",
+    href: "/",
+  },
+  {
+    name: "Opportunities",
+    href: "/opportunities",
+  },
+  {
+    name: "Add Opportunity",
+    href: "/add-opportunity",
+  },
+  {
+    name: "Saved",
+    href: "/saved",
+  },
+  {
+    name: "Dashboard",
+    href: "/dashboard",
+  },
+  {
+    name: "About",
+    href: "/about",
+  },
+  {
+    name: "Contact",
+    href: "/contact",
+  },
 ];
