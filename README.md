@@ -112,8 +112,7 @@ Example:
 ```text
 /opportunities/1
 
-
-5. Save Opportunities
+### 5. Save Opportunities
 Users can save opportunities that they are interested in.
 Saved opportunities are managed using React Context and LocalStorage.
 This allows saved opportunities to remain available even after refreshing the page.
